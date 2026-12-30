@@ -1,0 +1,28 @@
+{
+  "assets": {
+    "network_traffic_dataset": {
+      "asset_name": "network_traffic_dataset",
+      "asset_type": "dataset",
+      "relative_path": "ai_assets/datasets/network_traffic_sample.csv",
+      "sha256": "73a09843051fbde85aae30ebcf87a5c6c78a96b72d181274e1d0c53d11626111",
+      "size_bytes": 12083,
+      "registered_at_utc": "2026-12-30T19:58:06.338930+00:00"
+    },
+    "intrusion_detector_model": {
+      "asset_name": "intrusion_detector_model",
+      "asset_type": "model",
+      "relative_path": "ai_assets/models/intrusion_detector.joblib",
+      "sha256": "c064194a7081414191f24b2348bddcfed46dfce05bd3285de9df13b9fd716cd8",
+      "size_bytes": 1072,
+      "registered_at_utc": "2026-12-30T19:58:06.351023+00:00"
+    },
+    "temp_test_dataset": {
+      "asset_name": "temp_test_dataset",
+      "asset_type": "dataset",
+      "relative_path": "ai_assets/datasets/_temp_test_dataset.csv",
+      "sha256": "73a09843051fbde85aae30ebcf87a5c6c78a96b72d181274e1d0c53d11626111",
+      "size_bytes": 12083,
+      "registered_at_utc": "2026-12-30T20:01:21.097444+00:00"
+    }
+  }
+}

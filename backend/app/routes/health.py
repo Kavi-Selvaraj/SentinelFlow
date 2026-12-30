@@ -13,8 +13,8 @@ def health_check():
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "modules": {
             "core_api": "active",
-            "sast_scanner": "planned",
-            "ai_integrity": "planned",
+            "sast_scanner": "active",
+            "ai_integrity": "active",
             "container_scanner": "planned",
             "risk_engine": "planned"
         }

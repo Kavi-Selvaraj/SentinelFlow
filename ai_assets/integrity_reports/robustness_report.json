@@ -1,0 +1,29 @@
+{
+  "evaluation_type": "gaussian_perturbation_robustness",
+  "dataset": "ai_assets/datasets/network_traffic_sample.csv",
+  "model": "ai_assets/models/intrusion_detector.joblib",
+  "sample_count": 200,
+  "clean_accuracy": 0.77,
+  "overall_status": "ROBUST",
+  "evaluations": [
+    {
+      "noise_sigma": 0.05,
+      "perturbed_accuracy": 0.77,
+      "accuracy_drop": 0.0,
+      "status": "PASS"
+    },
+    {
+      "noise_sigma": 0.15,
+      "perturbed_accuracy": 0.74,
+      "accuracy_drop": 0.03,
+      "status": "PASS"
+    },
+    {
+      "noise_sigma": 0.3,
+      "perturbed_accuracy": 0.75,
+      "accuracy_drop": 0.02,
+      "status": "PASS"
+    }
+  ],
+  "evaluated_at_utc": "2026-12-30T20:01:21.225055+00:00"
+}
