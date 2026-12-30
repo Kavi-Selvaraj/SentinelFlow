@@ -1,0 +1,5 @@
+﻿# Intentionally outdated dependencies with known CVEs for testing pip-audit
+Flask==2.2.2
+requests==2.28.1
+PyYAML==5.3.1
+urllib3==1.26.5

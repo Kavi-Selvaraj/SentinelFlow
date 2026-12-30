@@ -1,0 +1,24 @@
+﻿# Python virtual environment and cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+# Environment variables and secrets (CRITICAL FOR SECURITY)
+.env
+*.pem
+*.key
+# Local SQLite database
+*.db
+*.sqlite3
+# Generated scan reports (keep directory structure, ignore heavy outputs)
+reports/raw/*.json
+reports/normalized/*.json
+# Frontend dependencies and builds
+node_modules/
+frontend/dist/
+# OS and IDE files
+.vscode/
+.DS_Store
+Thumbs.db
