@@ -130,6 +130,7 @@ export default function App() {
             remediationItems={remediationItems}
             aiDetails={aiDetails}
             historyRuns={historyRuns}
+            robustnessReport={robustnessReport}
             searchQuery={searchQuery}
             activeSection={activeSection}
             onDecision={handleRemediationDecision}
