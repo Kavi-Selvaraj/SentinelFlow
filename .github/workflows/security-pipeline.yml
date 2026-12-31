@@ -1,0 +1,28 @@
+﻿name: SentinelFlow DevSecOps & MLOps Security Gate
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install security dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+      - name: Install Gitleaks and Trivy
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/scripts/install.sh | sh -s -- -b /usr/local/bin
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+      - name: Run Source Code & Infrastructure Scanners
+        run: |
+          python -c "import sys; sys.path.insert(0, 'backend'); from app.services.code_scan_service import execute_code_security_suite; from app.services.infra_scan_service import execute_infra_security_suite; execute_code_security_suite('sample_app'); execute_infra_security_suite('sample_app')"
+      - name: Enforce SentinelFlow Security Policy Gate
+        run: python scripts/ci_gate_check.py

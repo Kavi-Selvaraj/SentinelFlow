@@ -7,3 +7,4 @@ pip-audit
 scikit-learn
 joblib
 checkov
+PyYAML
