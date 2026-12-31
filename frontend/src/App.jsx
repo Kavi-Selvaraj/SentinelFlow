@@ -1,23 +1,25 @@
-import React, { useEffect, useState } from "react";
-import Navbar from "./components/Navbar";
-import KpiGrid from "./components/KpiGrid";
-import SecurityCharts from "./components/SecurityCharts";
-import FindingsAndRemediation from "./components/FindingsAndRemediation";
+﻿import React, { useEffect, useState } from "react";
+import Sidebar from "./components/Sidebar";
+import TopBar from "./components/TopBar";
+import KpiRow from "./components/KpiRow";
+import AnalyticsGrid from "./components/AnalyticsGrid";
+import BottomWorkspace from "./components/BottomWorkspace";
 import { sentinelApi } from "./services/api";
 export default function App() {
   const [health, setHealth] = useState(null);
   const [targetDir, setTargetDir] = useState("sample_app");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeSection, setActiveSection] = useState("overview");
   const [isRunning, setIsRunning] = useState(false);
   const [toast, setToast] = useState(null);
   const [riskReport, setRiskReport] = useState(null);
   const [gateDecision, setGateDecision] = useState(null);
   const [remediationItems, setRemediationItems] = useState([]);
   const [historyRuns, setHistoryRuns] = useState([]);
-  const [metrics, setMetrics] = useState(null);
   const [robustnessReport, setRobustnessReport] = useState(null);
   const [aiDetails, setAiDetails] = useState({ datasetReport: null, modelReport: null });
-  const showToast = (msg, type = "info") => {
-    setToast({ msg, type });
+  const showToast = (msg) => {
+    setToast(msg);
     setTimeout(() => setToast(null), 4000);
   };
   const loadDashboardData = async () => {
@@ -36,7 +38,6 @@ export default function App() {
       setRiskReport(findings);
       setRemediationItems(rem.items || []);
       setHistoryRuns(hist.runs || []);
-      setMetrics(met);
       setRobustnessReport(rob.report);
       setAiDetails({ datasetReport: dsVerify, modelReport: mdlVerify });
       setGateDecision({
@@ -44,10 +45,9 @@ export default function App() {
         violation_count: met?.metrics?.ci_cd_gate_effectiveness?.policy_violations_caught || 0,
         overall_risk_score: findings?.overall_risk_score || 0,
         policy_version: "1.0",
-        violations: [],
       });
     } catch (err) {
-      showToast(`Backend connection note: ${err.message}`, "error");
+      showToast(`API note: ${err.message}`);
     }
   };
   useEffect(() => {
@@ -59,9 +59,9 @@ export default function App() {
       const res = await sentinelApi.runFullPipeline(targetDir);
       setGateDecision(res.policy_gate);
       await loadDashboardData();
-      showToast(`Pipeline Run #${res.run_id} completed - Gate: ${res.policy_gate.gate_decision}`, "success");
+      showToast(`Pipeline Run #${res.run_id} completed — Gate: ${res.policy_gate.gate_decision}`);
     } catch (err) {
-      showToast(err.message, "error");
+      showToast(err.message);
     } finally {
       setIsRunning(false);
     }
@@ -71,9 +71,9 @@ export default function App() {
       await sentinelApi.decideRemediation(findingId, decision);
       const rem = await sentinelApi.getRemediationQueue();
       setRemediationItems(rem.items || []);
-      showToast(`Finding ${findingId} marked as ${decision}`, "success");
+      showToast(`Finding ${findingId} marked as ${decision}`);
     } catch (err) {
-      showToast(err.message, "error");
+      showToast(err.message);
     }
   };
   const handleVerifyAi = async (assetName) => {
@@ -83,43 +83,60 @@ export default function App() {
         ...prev,
         [assetName === "network_traffic_dataset" ? "datasetReport" : "modelReport"]: res,
       }));
-      showToast(`${assetName}: ${res.status}`, res.integrity_passed ? "success" : "error");
+      showToast(`${assetName}: ${res.status}`);
     } catch (err) {
-      showToast(err.message, "error");
+      showToast(err.message);
     }
   };
   const aiStatusSummary = {
     dataset: aiDetails.datasetReport?.status || "VERIFIED",
     model: aiDetails.modelReport?.status || "VERIFIED",
     cleanAccuracy: robustnessReport?.clean_accuracy ?? 0.9,
-    robustnessStatus: robustnessReport?.overall_status || "ROBUST",
   };
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-200">
-      <Navbar
-        health={health}
-        targetDir={targetDir}
-        setTargetDir={setTargetDir}
+    <div className="flex min-h-screen text-slate-200">
+      <Sidebar
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        gateDecision={gateDecision}
         onRunPipeline={handleRunPipeline}
-        isRunning={isRunning}
       />
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-cyan-500/40 bg-slate-900/95 px-4 py-3 text-xs font-medium text-cyan-200 shadow-2xl">
-          {toast.msg}
+        <div className="glass-card fixed right-5 bottom-5 z-50 rounded-xl border-teal-400/40 px-4 py-3 text-xs font-medium text-teal-200">
+          {toast}
         </div>
       )}
-      <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
-        <KpiGrid gateDecision={gateDecision} riskReport={riskReport} aiStatus={aiStatusSummary} metrics={metrics} />
-        <SecurityCharts riskReport={riskReport} robustnessReport={robustnessReport} />
-        <FindingsAndRemediation
-          findings={riskReport?.findings || []}
-          remediationItems={remediationItems}
-          historyRuns={historyRuns}
-          aiDetails={aiDetails}
-          onDecision={handleRemediationDecision}
-          onVerifyAi={handleVerifyAi}
-        />
-      </main>
+      <div className="flex-1 overflow-x-hidden">
+        <main className="mx-auto max-w-7xl space-y-5 p-6">
+          <TopBar
+            health={health}
+            targetDir={targetDir}
+            setTargetDir={setTargetDir}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            onRunPipeline={handleRunPipeline}
+            isRunning={isRunning}
+            violationCount={gateDecision?.violation_count ?? 0}
+          />
+          <KpiRow gateDecision={gateDecision} riskReport={riskReport} aiStatus={aiStatusSummary} />
+          <AnalyticsGrid
+            riskReport={riskReport}
+            historyRuns={historyRuns}
+            robustnessReport={robustnessReport}
+            gateDecision={gateDecision}
+          />
+          <BottomWorkspace
+            findings={riskReport?.findings || []}
+            remediationItems={remediationItems}
+            aiDetails={aiDetails}
+            historyRuns={historyRuns}
+            searchQuery={searchQuery}
+            activeSection={activeSection}
+            onDecision={handleRemediationDecision}
+            onVerifyAi={handleVerifyAi}
+          />
+        </main>
+      </div>
     </div>
   );
 }
