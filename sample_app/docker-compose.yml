@@ -1,0 +1,12 @@
+﻿# Intentionally insecure docker-compose.yml for SentinelFlow Phase 4 testing
+version: "3.8"
+services:
+  web:
+    build: .
+    image: sentinelflow-sample:latest
+    privileged: true
+    network_mode: "host"
+    environment:
+      - API_SECRET_TOKEN=super-secret-compose-token-12345
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

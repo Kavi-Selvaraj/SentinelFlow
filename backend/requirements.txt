@@ -6,3 +6,4 @@ semgrep
 pip-audit
 scikit-learn
 joblib
+checkov

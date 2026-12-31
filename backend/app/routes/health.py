@@ -15,7 +15,7 @@ def health_check():
             "core_api": "active",
             "sast_scanner": "active",
             "ai_integrity": "active",
-            "container_scanner": "planned",
+            "container_scanner": "active",
             "risk_engine": "planned"
         }
     }), 200

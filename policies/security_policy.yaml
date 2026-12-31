@@ -1,0 +1,15 @@
+﻿# SentinelFlow Security Gate Policy (Policy-as-Code)
+policy_version: "1.0"
+environment: "ci-cd-gate"
+thresholds:
+  max_critical_findings: 0
+  max_high_findings: 2
+  max_risk_score: 70.0
+mandatory_controls:
+  block_on_exposed_secrets: true
+  block_on_ai_asset_tampering: true
+  require_non_root_container_user: true
+  disallow_privileged_containers: true
+  minimum_model_robustness_accuracy: 0.70
+remediation:
+  require_human_approval_for_auto_fix: true
